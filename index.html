@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend &amp; Systems Engineer — PHP · TypeScript · Scala</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#21262d; --ink:#e6edf3;
+    --dim:#8b949e; --acc:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:64px 24px 96px}
+  header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:48px}
+  h1{font-size:30px; margin:0 0 8px; letter-spacing:-.4px}
+  .tagline{color:var(--dim); font-size:17px; margin:0}
+  .meta{margin-top:20px; display:flex; flex-wrap:wrap; gap:8px}
+  .pill{
+    font-size:13px; padding:4px 11px; border:1px solid var(--line);
+    border-radius:999px; color:var(--dim); white-space:nowrap;
+  }
+  .pill.on{border-color:rgba(63,185,80,.4); color:var(--ok)}
+  h2{font-size:13px; text-transform:uppercase; letter-spacing:1.4px;
+     color:var(--dim); font-weight:600; margin:48px 0 20px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:26px 28px; margin-bottom:20px;
+  }
+  .card h3{margin:0 0 6px; font-size:19px; letter-spacing:-.2px}
+  .card .repo{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px; color:var(--acc); text-decoration:none;
+  }
+  .card .repo:hover{text-decoration:underline}
+  .card p{margin:14px 0 0; color:#c9d1d9}
+  .card p.dim{color:var(--dim); font-size:15px}
+  .label{
+    display:block; font-size:11px; text-transform:uppercase; letter-spacing:1.1px;
+    color:var(--dim); margin:20px 0 6px; font-weight:600;
+  }
+  ul{margin:0; padding-left:20px}
+  li{margin:5px 0; color:#c9d1d9}
+  li::marker{color:var(--dim)}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13.5px; background:#0b0f14; border:1px solid var(--line);
+    padding:1.5px 6px; border-radius:5px; color:#d2a8ff;
+  }
+  .stats{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+  .stat{
+    background:#0b0f14; border:1px solid var(--line); border-radius:8px;
+    padding:10px 15px; font-size:14px;
+  }
+  .stat b{color:var(--ok); font-weight:600}
+  .honest{
+    border-left:2px solid var(--warn); padding:12px 0 12px 16px;
+    margin-top:18px; color:var(--dim); font-size:14.5px;
+  }
+  .honest strong{color:var(--warn); font-weight:600}
+  .skills{display:grid; gap:14px}
+  .row{display:grid; grid-template-columns:150px 1fr; gap:16px; align-items:baseline}
+  .row .k{font-size:14px; color:var(--dim)}
+  .row .v{font-size:15px; color:#c9d1d9}
+  footer{
+    margin-top:64px; padding-top:28px; border-top:1px solid var(--line);
+    color:var(--dim); font-size:14px;
+  }
+  footer a{color:var(--acc); text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  @media(max-width:620px){
+    .wrap{padding:40px 18px 72px}
+    .card{padding:20px}
+    .row{grid-template-columns:1fr; gap:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>CP</h1>
+    <p class="tagline">Backend &amp; systems engineer. I find the actual root cause, change as little as possible, and prove it with tests.</p>
+    <div class="meta">
+      <span class="pill on">Available for contract</span>
+      <span class="pill">PHP / Yii2</span>
+      <span class="pill">TypeScript / Node</span>
+      <span class="pill">Scala / ZIO</span>
+      <span class="pill">PostgreSQL</span>
+      <span class="pill">AWS S3 / IAM</span>
+      <span class="pill">Security remediation</span>
+    </div>
+  </header>
+
+  <h2>Selected work</h2>
+
+  <!-- ============ CASE 1 ============ -->
+  <div class="card">
+    <h3>Security remediation: hardcoded cloud credentials and a silent data-integrity bug</h3>
+    <span class="repo">BAWES-Universe/studenthub &nbsp;·&nbsp; PHP 8 / Yii2 / AWS S3</span>
+    <span class="pill" style="margin-left:8px;font-size:11.5px">patch available on request</span>
+
+    <span class="label">The problem</span>
+    <p>Two upload endpoints discarded the return value of their storage call. When the temp-bucket to permanent-bucket copy failed, the controller still saved the new filename and answered <code>success</code> — leaving the database pointing at an object that did not exist. Four other endpoints called <code>save()</code> with no exception handling, so a database failure surfaced as a bare HTTP 500 to the client.</p>
+
+    <span class="label">What I changed</span>
+    <ul>
+      <li>The two upload endpoints now check the storage result and return a structured <code>error</code> payload <em>before</em> any write happens.</li>
+      <li>All four <code>save()</code> calls wrapped in <code>try/catch</code> with structured logging, so callers get an error object instead of a 500.</li>
+      <li>Replaced committed access keys in five environment configs with <code>getenv() ?: null</code>, following the convention already established for production. Missing config now fails closed at use time rather than booting with blank credentials.</li>
+    </ul>
+
+    <div class="stats">
+      <span class="stat"><b>6</b> files · <b>+118 / −20</b> lines</span>
+      <span class="stat"><b>5</b> env configs de-keyed</span>
+      <span class="stat"><b>12/12</b> <code>php -l</code> pass (new + baseline)</span>
+    </div>
+
+    <div class="honest">
+      <strong>Stated honestly up front:</strong> the repository ships no <code>vendor/</code>, so the PHPUnit suite could not be executed locally. Lint passed on every changed file and on its pre-change baseline. The media-conversion config block was deliberately left untouched and the diff proves it.
+    </div>
+  </div>
+
+  <!-- ============ CASE 2 ============ -->
+  <div class="card">
+    <h3>Driver adapter: accepting connection URLs that omit the user or host</h3>
+    <span class="repo">prisma/orm &nbsp;·&nbsp; TypeScript / PostgreSQL driver adapter</span>
+    <span class="pill" style="margin-left:8px;font-size:11.5px">patch available on request</span>
+
+    <span class="label">The problem</span>
+    <p><code>psql mydb</code> and <code>postgresql:///mydb</code> are valid in libpq — the OS user and local socket fill in what you left out. The adapter passed the URL's empty strings straight to <code>pg</code>, and an empty string is a <em>set</em> value, so the fallback never happened and the connection failed with <code>User '' was denied access</code>. A second path rejected <code>postgres://app@/db</code> outright because <code>new URL()</code> throws on it.</p>
+
+    <span class="label">What I changed</span>
+    <ul>
+      <li>Skip connection settings whose URL value is the empty string, letting <code>pg</code> apply its own defaults — exactly what <code>psql mydb</code> does.</li>
+      <li>When <code>new URL</code> throws, accept the URL only if the authority names no host (empty authority, or a bare <code>user@</code>). Everything else keeps the same error taxonomy.</li>
+      <li>Both changes are narrow: a fully specified URL traverses the identical code path as before.</li>
+    </ul>
+
+    <div class="stats">
+      <span class="stat"><b>66/66</b> tests pass (vitest, pg 8.22.0)</span>
+      <span class="stat"><b>7</b> new cases added</span>
+      <span class="stat"><b>2</b> source files · <b>2</b> test files</span>
+    </div>
+
+    <div class="honest">
+      <strong>Stated honestly up front:</strong> one of the two test suites needs packages whose <code>exports</code> point at build artifacts the monorepo's turbo chain did not produce on this machine. Those three cases were written but not executed — flagged explicitly rather than claimed as green. The core suite was run in full.
+    </div>
+  </div>
+
+  <!-- ============ CASE 3 ============ -->
+  <div class="card">
+    <h3>Performance: removing a race fast-path that cost more than it saved</h3>
+    <span class="repo">zio/zio &nbsp;·&nbsp; Scala 3 / ZIO</span>
+    <span class="pill" style="margin-left:8px;font-size:11.5px">patch available on request</span>
+
+    <span class="label">The problem</span>
+    <p><code>ZIO.timeoutTO</code> showed overhead far beyond what the operation should cost. The internal path entered a race the moment a positive duration was supplied, allocating a competing fiber even when the timeout could never fire usefully.</p>
+
+    <span class="label">What I changed</span>
+    <ul>
+      <li>Short-circuit the degenerate cases — zero, negative and infinite durations — before the racing fast-path, so they no longer allocate a race they cannot win.</li>
+      <li>Added regression tests covering the boundary durations so the fast-path condition cannot silently regress.</li>
+    </ul>
+
+    <div class="stats">
+      <span class="stat"><b>2</b> files · fix + tests</span>
+      <span class="stat"><b>8.5 KB</b> patch</span>
+      <span class="stat">Boundary cases covered: <b>0 / negative / infinite</b></span>
+    </div>
+
+    <div class="honest">
+      <strong>Note on method:</strong> an earlier attempt at this change had deleted concurrency test files and disabled a stress-test plugin in order to make the build pass locally. Those 1,372 lines of deletions were discarded; only the source fix and its tests were kept. A local build workaround is not a deliverable.
+    </div>
+  </div>
+
+  <h2>How I work</h2>
+  <div class="card">
+    <p style="margin-top:0">I have written work order templates, dispatched parallel agents against real open-source repositories, and then verified every claim in the resulting patch myself — because an agent that cannot make a build pass will happily delete the tests that are failing.</p>
+    <ul>
+      <li><strong>Root cause before code.</strong> Two of the three cases above had a cheaper "fix" available that would have hidden the real defect. Both PRs explain why the narrow change is the correct one.</li>
+      <li><strong>Never overclaim.</strong> Every unexecuted test, every unrunnable suite and every workaround is written into the writeup, not left for the reviewer to discover.</li>
+      <li><strong>Smallest correct diff.</strong> Config conventions already established in the repository are followed rather than reinvented. Untouched code stays untouched, and the diff is the proof.</li>
+      <li><strong>Tests as evidence.</strong> Where a suite could not run, I say so and show what I ran instead, plus a baseline comparison so nothing pre-existing is hidden behind a green check.</li>
+    </ul>
+  </div>
+
+  <h2>Stack</h2>
+  <div class="card">
+    <div class="skills">
+      <div class="row"><span class="k">Languages</span><span class="v">PHP 8, TypeScript, JavaScript, Scala 3, Python, SQL, PowerShell</span></div>
+      <div class="row"><span class="k">Backend</span><span class="v">Yii2, Node.js, Express, REST API design, driver adapters, PostgreSQL, MySQL, SQLite</span></div>
+      <div class="row"><span class="k">Cloud &amp; security</span><span class="v">AWS S3 / IAM, credential remediation, fail-closed config, structured error handling and logging</span></div>
+      <div class="row"><span class="k">Testing</span><span class="v">PHPUnit, vitest, ScalaTest / ZIO Test, lint baselines, regression-first patches</span></div>
+      <div class="row"><span class="k">Also</span><span class="v">Git, CI pipelines, data pipelines, Linux, technical documentation and PR writing</span></div>
+    </div>
+  </div>
+
+  <h2>Contact</h2>
+  <div class="card">
+    <p style="margin-top:0">
+      Available for contract and part-time engagements. Small, well-scoped fixes welcome — bug diagnosis, security remediation, test coverage, driver / adapter work.
+    </p>
+    <p class="dim" style="margin-bottom:0">
+      GitHub: <a href="https://github.com/cpbackend" rel="noopener">github.com/cpbackend</a><br>
+      Timezone: UTC+8 &nbsp;·&nbsp; Typically replies within one business day
+    </p>
+  </div>
+
+  <footer>
+    Each case above is work completed against a public repository and held as a local branch.
+    The full patch, root-cause writeup and review notes are sent on request — none of them are
+    claimed to be merged upstream.
+  </footer>
+
+</div>
+</body>
+</html>
